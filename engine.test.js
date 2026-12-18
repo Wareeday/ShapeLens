@@ -2,6 +2,9 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const compare = require('./engine')
 const {spawnSync} = require('node:child_process')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
 for (const [name,a,b,expected] of [
   ['ignore values',{x:2},{x:4},[]],
   ['nested removal',{x:[{id:1}]},{x:[{}]},['Breaking']],
@@ -20,4 +23,18 @@ test('CLI exit codes',()=>{
   assert.equal(run('examples/v1.json'),0)
   assert.equal(run('examples/v2.json'),1)
   assert.equal(run('cli.js'),2)
+})
+test('CLI identifies the file with invalid JSON',()=>{
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'shapelens-'))
+  const candidate = path.join(directory, 'candidate.json')
+  try {
+    fs.writeFileSync(candidate, '{"x":1,}')
+    const result = spawnSync(process.execPath, ['cli.js', 'examples/v1.json', candidate], {encoding: 'utf8'})
+    assert.equal(result.status, 2)
+    assert.equal(result.stdout, '')
+    assert.match(result.stderr, /Invalid JSON input/)
+    assert.ok(result.stderr.includes(candidate))
+  } finally {
+    fs.rmSync(directory, {recursive: true, force: true})
+  }
 })
