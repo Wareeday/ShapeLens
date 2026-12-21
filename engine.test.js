@@ -16,6 +16,15 @@ for (const [name,a,b,expected] of [
   ['new field',{}, {x:1},['Added']],
   ['prototype key', JSON.parse('{"__proto__":1}'),{},['Breaking']]
 ]) test(name,()=>assert.deepEqual(compare(a,b).map(c=>c.risk),expected))
+for (const [name,a,b,path,before,after] of [
+  ['object to array',{a:{x:1}},{a:[1]},'$.a','object','array'],
+  ['array to object',{a:[1]},{a:{x:1}},'$.a','array','object'],
+  ['root container',{x:1},[1],'$','object','array'],
+  ['root primitive','x',1,'$','string','number'],
+  ['nested array elements',[[1]],[['x']],'$[][]','number','string']
+]) test(name,()=>{
+  assert.deepEqual(compare(a,b),[{path,risk:'Breaking',reason:'Type changed',before,after}])
+})
 test('quoted paths',()=>assert.equal(compare({}, {'a.b':1})[0].path,'$["a.b"]'))
 test('depth limit',()=>assert.throws(()=>compare(JSON.parse('['.repeat(151)+'0'+']'.repeat(151)),[])))
 test('CLI exit codes',()=>{
