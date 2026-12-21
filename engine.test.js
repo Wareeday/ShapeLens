@@ -24,6 +24,33 @@ test('CLI exit codes',()=>{
   assert.equal(run('examples/v2.json'),1)
   assert.equal(run('cli.js'),2)
 })
+test('CLI accepts one leading UTF-8 BOM in either input',()=>{
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'shapelens-'))
+  const baseline = path.join(directory, 'baseline.json')
+  const candidate = path.join(directory, 'candidate.json')
+  const run = () => spawnSync(process.execPath, ['cli.js', baseline, candidate], {encoding: 'utf8'})
+  try {
+    fs.writeFileSync(baseline, '\uFEFF{"x":1}')
+    fs.writeFileSync(candidate, '{"x":1}')
+    const same = run()
+    assert.equal(same.status, 0)
+    assert.deepEqual(JSON.parse(same.stdout), [])
+
+    fs.writeFileSync(baseline, '{"x":1}')
+    fs.writeFileSync(candidate, '\uFEFF{"\uFEFFx":1}')
+    const changed = run()
+    assert.equal(changed.status, 1)
+    assert.deepEqual(JSON.parse(changed.stdout), compare({x:1}, {'\uFEFFx':1}))
+
+    fs.writeFileSync(candidate, '\uFEFF\uFEFF{}')
+    const invalid = run()
+    assert.equal(invalid.status, 2)
+    assert.equal(invalid.stdout, '')
+    assert.ok(invalid.stderr.includes(candidate))
+  } finally {
+    fs.rmSync(directory, {recursive: true, force: true})
+  }
+})
 test('CLI identifies the file with invalid JSON',()=>{
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'shapelens-'))
   const candidate = path.join(directory, 'candidate.json')
