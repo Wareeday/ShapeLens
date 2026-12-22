@@ -50,6 +50,7 @@ const tabs=['All','Breaking','Review','Added'].map(name=>{
 })
 function clearReport(message){
   data=[]
+  editors.forEach(e=>{e.removeAttribute('aria-invalid');e.removeAttribute('aria-describedby')})
   $('#status').textContent=message
   $('#rows').replaceChildren()
   $('footer').style.display='none'
@@ -78,14 +79,24 @@ function render(){
 }
 function run(){
   clearReport('')
+  let invalidEditor
   try{
     const values=editors.map(e=>{
-      try{return JSON.parse(e.value)}catch{throw Error(e.getAttribute('aria-label')+' contains invalid JSON.')}
+      try{return JSON.parse(e.value)}catch{
+        invalidEditor=e
+        throw Error(e.getAttribute('aria-label')+' contains invalid JSON.')
+      }
     })
     data=compare(...values)
     filter='All'
     render()
-  }catch(error){clearReport(error.message)}
+  }catch(error){
+    clearReport(error.message)
+    if(invalidEditor){
+      invalidEditor.setAttribute('aria-invalid','true')
+      invalidEditor.setAttribute('aria-describedby','status')
+    }
+  }
 }
 $('#run').onclick=run
 $('#swap').onclick=()=>{
