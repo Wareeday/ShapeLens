@@ -12,7 +12,13 @@ Use Node.js 22 or 24 from the repository root.
 
     node cli.js examples/v1.json examples/v2.json > report.json
 
-The demo intentionally exits 1. The ID became a string and customer.email disappeared. An empty tags array needs review and currency is new. Exit 0 means no breaking findings. Exit 2 means input or execution failed. For a release check, replace the examples with your fixtures and let the CI runner propagate the exit code.
+The demo intentionally exits 1. The ID became a string and customer.email disappeared. An empty tags array needs review and currency is new. For a release check, replace the examples with your fixtures and let the CI runner propagate the exit code.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The report contains no Breaking changes, even if it contains Added changes. |
+| 1 | The report contains at least one Breaking change. |
+| 2 | The command could not produce a report because of usage, file, invalid JSON, or nesting-depth errors. |
 
 For clients that reject new fields, opt in to strict CI behavior:
 
