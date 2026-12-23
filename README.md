@@ -14,6 +14,13 @@ Use Node.js 22 or 24 from the repository root.
 
 The demo intentionally exits 1. The ID became a string and customer.email disappeared. An empty tags array needs review and currency is new. Exit 0 means no breaking findings. Exit 2 means input or execution failed. For a release check, replace the examples with your fixtures and let the CI runner propagate the exit code.
 
+For clients that reject new fields, opt in to strict CI behavior:
+
+    node cli.js --fail-on-added baseline.json candidate.json > report.json
+
+With this flag, an Added or Breaking finding exits 1. The JSON report and
+exit code 2 for input or execution errors are unchanged.
+
 ## How to interpret a report
 
 - Breaking flags missing fields or newly observed types, including null.
